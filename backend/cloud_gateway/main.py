@@ -38,30 +38,37 @@ from order_service.main import app as order_app
 from reaper_worker.worker import reconcile_redis_postgres, reaper_loop
 
 
-@asynccontextmanager
-async def lifespan(gateway_app: FastAPI):
-    """Manage background loops and optional RabbitMQ consumer in unified mode."""
-    prev_unified = os.environ.get("UNIFIED_CLOUD_MODE")
-    os.environ.setdefault("UNIFIED_CLOUD_MODE", "true")
-    tasks: list[asyncio.Task] = []
-    set_in_process_order_confirmed_handler(handle_order_confirmed_payload)
+async def _init_cloud_integrations(gateway_app: FastAPI) -> None:
+    """Initialize RabbitMQ topology and Redis/Postgres parity without blocking /health."""
+    tasks: list[asyncio.Task] = getattr(gateway_app.state, "bg_tasks", [])
 
     mq_url = get_rabbitmq_url()
     if mq_url:
         try:
-            await setup_topology()
+            await asyncio.wait_for(setup_topology(), timeout=15.0)
         except Exception as exc:
-            print(f"RabbitMQ setup failed ({exc}); using in-process fallback")
+            print(f"RabbitMQ setup failed ({exc}); using in-process fallback", flush=True)
         else:
             tasks.append(
                 asyncio.create_task(consume_notifications(), name="notification_consumer")
             )
 
     try:
-        await reconcile_redis_postgres()
+        await asyncio.wait_for(reconcile_redis_postgres(), timeout=15.0)
     except Exception as exc:
-        print(f"Startup reconciliation warning: {exc}")
+        print(f"Startup reconciliation warning: {exc}", flush=True)
 
+
+@asynccontextmanager
+async def lifespan(gateway_app: FastAPI):
+    """Manage background loops and optional RabbitMQ consumer in unified mode."""
+    prev_unified = os.environ.get("UNIFIED_CLOUD_MODE")
+    os.environ.setdefault("UNIFIED_CLOUD_MODE", "true")
+    tasks: list[asyncio.Task] = []
+    gateway_app.state.bg_tasks = tasks
+    set_in_process_order_confirmed_handler(handle_order_confirmed_payload)
+
+    tasks.append(asyncio.create_task(_init_cloud_integrations(gateway_app), name="cloud_init"))
     tasks.append(asyncio.create_task(admitter_loop(), name="admitter_loop"))
     tasks.append(asyncio.create_task(reaper_loop(), name="reaper_loop"))
 

@@ -32,7 +32,7 @@ def get_rabbitmq_url() -> str | None:
     """
     raw = os.getenv("RABBITMQ_URL")
     if raw is not None:
-        cleaned = raw.strip()
+        cleaned = raw.strip().strip('"').strip("'")
         return cleaned or None
     if os.getenv("UNIFIED_CLOUD_MODE", "").strip().lower() == "true":
         return None

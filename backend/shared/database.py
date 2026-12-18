@@ -21,7 +21,7 @@ def normalize_database_url(raw_url: str) -> tuple[str, dict]:
     Rewrites postgres:// and postgresql:// to postgresql+asyncpg://, strips libpq-only
     query parameters unsupported by asyncpg, and sets connect_args={"ssl": True} when SSL is needed.
     """
-    url = raw_url.strip()
+    url = raw_url.strip().strip('"').strip("'")
     if url.startswith("postgres://"):
         url = "postgresql+asyncpg://" + url[len("postgres://"):]
     elif url.startswith("postgresql://"):
@@ -68,10 +68,14 @@ RAW_DATABASE_URL = os.getenv(
 )
 DATABASE_URL, DB_CONNECT_ARGS = normalize_database_url(RAW_DATABASE_URL)
 
+_effective_connect_args = dict(DB_CONNECT_ARGS)
+if DATABASE_URL.startswith("postgresql+asyncpg"):
+    _effective_connect_args.setdefault("timeout", 15)
+
 _engine_kwargs: dict = {
     "echo": False,
     "pool_pre_ping": True,
-    "connect_args": DB_CONNECT_ARGS,
+    "connect_args": _effective_connect_args,
 }
 if not DATABASE_URL.startswith("sqlite"):
     _engine_kwargs["pool_size"] = int(os.getenv("DB_POOL_SIZE", "4"))

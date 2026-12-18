@@ -13,7 +13,12 @@ _redis_pool: Redis | None = None
 
 
 def get_redis_url() -> str:
-    return os.getenv("REDIS_URL", REDIS_URL).strip() or "redis://localhost:6379/0"
+    url = os.getenv("REDIS_URL", REDIS_URL).strip().strip('"').strip("'")
+    if not url:
+        return "redis://localhost:6379/0"
+    if url.startswith("redis://") and ".upstash.io" in url.lower():
+        url = "rediss://" + url[len("redis://"):]
+    return url
 
 
 async def get_redis() -> Redis:
@@ -31,6 +36,8 @@ async def get_redis() -> Redis:
             encoding="utf-8",
             decode_responses=True,
             max_connections=max_conns,
+            socket_connect_timeout=5,
+            socket_timeout=10,
             retry_on_timeout=True,
             health_check_interval=30,
         )

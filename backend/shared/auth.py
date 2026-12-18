@@ -23,7 +23,7 @@ def is_production() -> bool:
 
 
 def _load_jwt_secret() -> str:
-    secret = os.getenv("JWT_SECRET", "").strip()
+    secret = os.getenv("JWT_SECRET", "").strip().strip('"').strip("'")
     if is_production():
         if not secret or secret in _KNOWN_JWT_PLACEHOLDERS:
             raise RuntimeError("JWT_SECRET must be set to a strong secret in production")
@@ -32,7 +32,7 @@ def _load_jwt_secret() -> str:
 
 
 def _load_internal_secret() -> str:
-    secret = os.getenv("INTERNAL_SERVICE_SECRET", "").strip()
+    secret = os.getenv("INTERNAL_SERVICE_SECRET", "").strip().strip('"').strip("'")
     if is_production():
         if not secret or secret == _DEV_INTERNAL_FALLBACK:
             raise RuntimeError("INTERNAL_SERVICE_SECRET must be set in production")

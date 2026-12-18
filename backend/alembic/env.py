@@ -16,6 +16,8 @@ config = context.config
 
 raw_db_url = os.getenv("DATABASE_URL") or config.get_main_option("sqlalchemy.url")
 db_url, _db_connect_args = normalize_database_url(raw_db_url)
+if db_url.startswith("postgresql+asyncpg"):
+    _db_connect_args = {**_db_connect_args, "timeout": 15}
 config.set_main_option("sqlalchemy.url", db_url)
 
 if config.config_file_name is not None:

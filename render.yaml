@@ -9,6 +9,8 @@ services:
     envVars:
       - key: ENVIRONMENT
         value: production
+      - key: PORT
+        value: "10000"
       - key: UNIFIED_CLOUD_MODE
         value: "true"
       - key: ENABLE_DEMO_MODE

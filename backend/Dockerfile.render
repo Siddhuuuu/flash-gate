@@ -17,5 +17,5 @@ COPY . .
 
 RUN sed -i 's/\r$//' /app/start-cloud.sh && chmod +x /app/start-cloud.sh
 
-EXPOSE 8000
+EXPOSE 10000
 CMD ["/app/start-cloud.sh"]

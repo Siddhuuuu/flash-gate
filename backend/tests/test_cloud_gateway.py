@@ -29,10 +29,17 @@ def test_normalize_database_url_handles_neon_and_ssl():
     assert args_pg == {}
 
     clean_disabled, args_disabled = normalize_database_url(
-        "postgresql://u:p@ep-test.neon.tech/neondb?sslmode=disable"
+        ' "postgresql://u:p@ep-test.neon.tech/neondb?sslmode=disable" '
     )
     assert clean_disabled == "postgresql+asyncpg://u:p@ep-test.neon.tech/neondb"
     assert args_disabled == {}
+
+
+def test_get_redis_url_upgrades_upstash_to_tls_and_strips_quotes(monkeypatch):
+    from shared.redis_client import get_redis_url
+
+    monkeypatch.setenv("REDIS_URL", ' "redis://default:tok@eu1-foo.upstash.io:6379" ')
+    assert get_redis_url() == "rediss://default:tok@eu1-foo.upstash.io:6379"
 
 
 @pytest.mark.asyncio
