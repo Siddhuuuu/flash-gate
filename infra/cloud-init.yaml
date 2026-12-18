@@ -1,0 +1,51 @@
+#cloud-config
+package_update: true
+packages:
+  - docker.io
+  - docker-compose-v2
+  - git
+  - ufw
+
+runcmd:
+  # Enable Docker
+  - systemctl enable docker
+  - systemctl start docker
+  - usermod -aG docker ubuntu
+
+  # Firewall — expose SSH, HTTP, and HTTPS only
+  - ufw allow 22/tcp
+  - ufw allow 80/tcp
+  - ufw allow 443/tcp
+  - ufw --force enable
+
+  # Mount the attached block volume for Postgres durability
+  - mkdir -p /mnt/flashgate-data
+  - |
+    DEVICE=$(lsblk -dn -o NAME,SIZE | grep "50G" | awk '{print "/dev/"$1}' | head -1)
+    if [ -n "$DEVICE" ] && ! blkid "$DEVICE" >/dev/null 2>&1; then
+      mkfs.ext4 -F "$DEVICE"
+    fi
+    if [ -n "$DEVICE" ] && ! grep -q "/mnt/flashgate-data" /etc/fstab; then
+      echo "$DEVICE /mnt/flashgate-data ext4 defaults,nofail 0 2" >> /etc/fstab
+      mount -a
+    fi
+  - mkdir -p /mnt/flashgate-data/pgdata
+
+  # Clone FlashGate repository
+  - mkdir -p /opt/flashgate
+  - |
+    if [ ! -d /opt/flashgate/.git ]; then
+      git clone "${git_repo_url}" /opt/flashgate
+    fi
+  - chown -R ubuntu:ubuntu /opt/flashgate
+
+  # Launch production stack if .env has been provisioned
+  - |
+    if [ -f /opt/flashgate/.env ]; then
+      cd /opt/flashgate
+      docker compose -f docker-compose.prod.yml pull || true
+      docker compose -f docker-compose.prod.yml run --rm migrator || true
+      docker compose -f docker-compose.prod.yml up -d --remove-orphans || true
+    fi
+
+final_message: "FlashGate VM provisioned. Configure /opt/flashgate/.env and run docker-compose.prod.yml."

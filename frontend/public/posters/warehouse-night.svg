@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <defs>
+    <linearGradient id="wn-bg" x1="0" y1="0" x2="800" y2="1000" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#050506" />
+      <stop offset="62%" stop-color="#0C0D10" />
+      <stop offset="100%" stop-color="#050506" />
+    </linearGradient>
+    <linearGradient id="wn-beam" x1="400" y1="0" x2="400" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D9FF00" stop-opacity="0.34" />
+      <stop offset="45%" stop-color="#F5F5F4" stop-opacity="0.11" />
+      <stop offset="100%" stop-color="#050506" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="wn-steel" x1="120" y1="160" x2="680" y2="860" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5F5F4" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#F5F5F4" stop-opacity="0.03" />
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="1000" fill="url(#wn-bg)" />
+
+  <!-- Architectural warehouse light shaft -->
+  <polygon points="340,0 460,0 690,940 110,940" fill="url(#wn-beam)" />
+  <polygon points="384,0 416,0 520,860 280,860" fill="#F5F5F4" fill-opacity="0.05" />
+
+  <!-- Swiss structural frame & grid hairlines -->
+  <rect x="44" y="44" width="712" height="912" stroke="white" stroke-opacity="0.1" stroke-width="1" />
+  <line x1="44" y1="220" x2="756" y2="220" stroke="white" stroke-opacity="0.08" stroke-width="1" />
+  <line x1="44" y1="740" x2="756" y2="740" stroke="white" stroke-opacity="0.08" stroke-width="1" />
+  <line x1="400" y1="44" x2="400" y2="956" stroke="white" stroke-opacity="0.06" stroke-width="1" />
+
+  <!-- Brutalist industrial truss geometry -->
+  <rect x="132" y="256" width="536" height="448" stroke="url(#wn-steel)" stroke-width="1.5" />
+  <line x1="132" y1="256" x2="668" y2="704" stroke="white" stroke-opacity="0.09" stroke-width="1" />
+  <line x1="668" y1="256" x2="132" y2="704" stroke="white" stroke-opacity="0.09" stroke-width="1" />
+  <circle cx="400" cy="480" r="144" stroke="#D9FF00" stroke-opacity="0.45" stroke-width="1.5" />
+  <circle cx="400" cy="480" r="76" stroke="white" stroke-opacity="0.24" stroke-width="1" />
+  <circle cx="400" cy="480" r="6" fill="#D9FF00" />
+
+  <!-- Editorial calibration ticks -->
+  <path d="M72 88H112M72 88V128M728 88H688M728 88V128M72 912H112M72 912V872M728 912H688M728 912V872" stroke="#D9FF00" stroke-opacity="0.55" stroke-width="1.5" />
+  <rect x="72" y="156" width="12" height="12" fill="#D9FF00" />
+  <line x1="98" y1="162" x2="210" y2="162" stroke="white" stroke-opacity="0.22" stroke-width="1.5" />
+</svg>

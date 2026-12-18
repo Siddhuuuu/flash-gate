@@ -1,0 +1,53 @@
+services:
+  - type: web
+    name: flashgate-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile.render
+    dockerContext: ./backend
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: UNIFIED_CLOUD_MODE
+        value: "true"
+      - key: ENABLE_DEMO_MODE
+        value: "true"
+      - key: ADMISSION_CAPACITY
+        value: "100"
+      - key: ADMIT_INTERVAL
+        value: "3"
+      - key: IDLE_ADMIT_INTERVAL
+        value: "30"
+      - key: POSITION_PUSH_INTERVAL
+        value: "4"
+      - key: REAPER_INTERVAL
+        value: "60"
+      - key: REDIS_MAX_CONNECTIONS
+        value: "25"
+      - key: DB_POOL_SIZE
+        value: "4"
+      - key: DB_MAX_OVERFLOW
+        value: "6"
+      - key: FROM_EMAIL
+        value: "FlashGate <tickets@flashgate.live>"
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: INTERNAL_SERVICE_SECRET
+        generateValue: true
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_PUBLISHABLE_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RABBITMQ_URL
+        sync: false

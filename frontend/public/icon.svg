@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#141418" />
+      <stop offset="100%" stop-color="#09090B" />
+    </linearGradient>
+    <linearGradient id="bolt-grad" x1="184" y1="104" x2="332" y2="408" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#86EFAC" />
+      <stop offset="50%" stop-color="#4ADE80" />
+      <stop offset="100%" stop-color="#16A34A" />
+    </linearGradient>
+    <linearGradient id="gate-grad" x1="112" y1="96" x2="400" y2="416" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F4F4F5" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#A1A1AA" stop-opacity="0.55" />
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#bg-grad)" />
+  <rect x="14" y="14" width="484" height="484" rx="100" stroke="white" stroke-opacity="0.09" stroke-width="2" />
+
+  <!-- Subtle precision calibration hairlines -->
+  <path d="M96 128H128M384 128H416M96 384H128M384 384H416" stroke="white" stroke-opacity="0.14" stroke-width="2" stroke-linecap="round" />
+
+  <!-- Hardware gate pillars -->
+  <path
+    d="M140 396V164C140 133.072 165.072 108 196 108H246"
+    stroke="url(#gate-grad)"
+    stroke-width="24"
+    stroke-linecap="round"
+  />
+  <path
+    d="M372 116V348C372 378.928 346.928 404 316 404H266"
+    stroke="url(#gate-grad)"
+    stroke-width="24"
+    stroke-linecap="round"
+  />
+
+  <!-- Electric Green FlashGate Bolt -->
+  <path
+    d="M276 96L182 268H254L232 416L334 236H262L276 96Z"
+    fill="url(#bolt-grad)"
+  />
+
+  <!-- Live status precision dot -->
+  <circle cx="384" cy="128" r="10" fill="#4ADE80" />
+</svg>

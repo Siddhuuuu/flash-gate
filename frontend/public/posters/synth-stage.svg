@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <defs>
+    <linearGradient id="ss-bg" x1="0" y1="0" x2="800" y2="1000" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#07080A" />
+      <stop offset="50%" stop-color="#111216" />
+      <stop offset="100%" stop-color="#050506" />
+    </linearGradient>
+    <radialGradient id="ss-spot" cx="50%" cy="38%" r="48%">
+      <stop offset="0%" stop-color="#F5F5F4" stop-opacity="0.16" />
+      <stop offset="55%" stop-color="#D9FF00" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#050506" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect width="800" height="1000" fill="url(#ss-bg)" />
+  <rect width="800" height="1000" fill="url(#ss-spot)" />
+
+  <!-- Swiss border -->
+  <rect x="44" y="44" width="712" height="912" stroke="white" stroke-opacity="0.1" stroke-width="1" />
+
+  <!-- Concert stage topographic contour arcs -->
+  <path d="M96 420 Q400 220 704 420" stroke="white" stroke-opacity="0.14" stroke-width="1.2" />
+  <path d="M96 468 Q400 268 704 468" stroke="white" stroke-opacity="0.18" stroke-width="1.2" />
+  <path d="M96 516 Q400 316 704 516" stroke="#D9FF00" stroke-opacity="0.7" stroke-width="1.8" />
+  <path d="M96 564 Q400 364 704 564" stroke="white" stroke-opacity="0.22" stroke-width="1.2" />
+  <path d="M96 612 Q400 412 704 612" stroke="white" stroke-opacity="0.14" stroke-width="1.2" />
+  <path d="M96 660 Q400 460 704 660" stroke="white" stroke-opacity="0.09" stroke-width="1" />
+
+  <!-- Vertical stage light columns -->
+  <line x1="200" y1="120" x2="200" y2="720" stroke="white" stroke-opacity="0.08" stroke-width="1" />
+  <line x1="400" y1="88" x2="400" y2="760" stroke="white" stroke-opacity="0.14" stroke-width="1" />
+  <line x1="600" y1="120" x2="600" y2="720" stroke="white" stroke-opacity="0.08" stroke-width="1" />
+
+  <!-- Acid-lime stage reticle -->
+  <circle cx="400" cy="368" r="36" stroke="#D9FF00" stroke-width="1.5" />
+  <line x1="340" y1="368" x2="460" y2="368" stroke="#D9FF00" stroke-opacity="0.75" stroke-width="1.2" />
+  <line x1="400" y1="308" x2="400" y2="428" stroke="#D9FF00" stroke-opacity="0.75" stroke-width="1.2" />
+
+  <!-- Horizon rule -->
+  <line x1="44" y1="760" x2="756" y2="760" stroke="white" stroke-opacity="0.12" stroke-width="1" />
+</svg>

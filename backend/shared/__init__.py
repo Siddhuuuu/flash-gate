@@ -1,0 +1,1 @@
+"""FlashGate shared utilities."""

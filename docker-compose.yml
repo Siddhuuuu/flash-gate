@@ -1,0 +1,273 @@
+# FlashGate v2.0 — Local Development Stack
+# Reproducible via: docker compose up -d --build
+
+services:
+  # ── 1. Postgres ──────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: flashgate-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-flashgate}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-flashgate}
+      POSTGRES_DB: ${POSTGRES_DB:-flashgate}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-flashgate} -d ${POSTGRES_DB:-flashgate}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [flashgate-net]
+
+  # ── 2. Redis ─────────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: flashgate-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --save 60 1 --loglevel warning
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - redisdata:/data
+    networks: [flashgate-net]
+
+  # ── 3. RabbitMQ ──────────────────────────────────────────────────────────
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: flashgate-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+    volumes:
+      - rabbitdata:/var/lib/rabbitmq
+    networks: [flashgate-net]
+
+  # ── 3b. Database Migrator (one-shot) ─────────────────────────────────────
+  migrator:
+    build:
+      context: ./backend
+      dockerfile: catalog_service/Dockerfile
+    container_name: flashgate-migrator
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-flashgate}:${POSTGRES_PASSWORD:-flashgate}@postgres:5432/${POSTGRES_DB:-flashgate}
+    volumes:
+      - ./backend/alembic:/app/alembic:ro
+      - ./backend/alembic.ini:/app/alembic.ini:ro
+    depends_on:
+      postgres: { condition: service_healthy }
+    networks: [flashgate-net]
+    restart: "no"
+
+  # ── 4. Catalog Service ───────────────────────────────────────────────────
+  catalog:
+    build:
+      context: ./backend
+      dockerfile: catalog_service/Dockerfile
+    container_name: flashgate-catalog
+    ports:
+      - "8001:8001"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-flashgate}:${POSTGRES_PASSWORD:-flashgate}@postgres:5432/${POSTGRES_DB:-flashgate}
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:-flashgate-dev-secret-change-in-production}
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:-flashgate-internal-dev-secret}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:8000}
+      ENABLE_DEMO_MODE: ${ENABLE_DEMO_MODE:-true}
+      ADMISSION_SERVICE_URL: http://admission:8002
+      INVENTORY_SERVICE_URL: http://inventory:8003
+      ORDER_SERVICE_URL: http://order:8004
+      PAYMENT_SERVICE_URL: http://payment:8005
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      migrator: { condition: service_completed_successfully }
+    networks: [flashgate-net]
+    restart: unless-stopped
+
+  # ── 5. Admission Service (WebSocket) ────────────────────────────────────
+  admission:
+    build:
+      context: ./backend
+      dockerfile: admission_service/Dockerfile
+    container_name: flashgate-admission
+    ports:
+      - "8002:8002"
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:-flashgate-dev-secret-change-in-production}
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:-flashgate-internal-dev-secret}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:8000}
+      ADMISSION_CAPACITY: ${ADMISSION_CAPACITY:-50}
+      ADMIT_INTERVAL: "${ADMIT_INTERVAL:-2}"
+      POSITION_PUSH_INTERVAL: "${POSITION_PUSH_INTERVAL:-5}"
+    depends_on:
+      redis: { condition: service_healthy }
+    networks: [flashgate-net]
+    restart: unless-stopped
+
+  # ── 6. Inventory Service (Two-Phase Atomic Lock) ─────────────────────────
+  inventory:
+    build:
+      context: ./backend
+      dockerfile: inventory_service/Dockerfile
+    container_name: flashgate-inventory
+    ports:
+      - "8003:8003"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-flashgate}:${POSTGRES_PASSWORD:-flashgate}@postgres:5432/${POSTGRES_DB:-flashgate}
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:-flashgate-dev-secret-change-in-production}
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:-flashgate-internal-dev-secret}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:8000}
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      migrator: { condition: service_completed_successfully }
+    networks: [flashgate-net]
+    restart: unless-stopped
+
+  # ── 7. Order Service ─────────────────────────────────────────────────────
+  order:
+    build:
+      context: ./backend
+      dockerfile: order_service/Dockerfile
+    container_name: flashgate-order
+    ports:
+      - "8004:8004"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-flashgate}:${POSTGRES_PASSWORD:-flashgate}@postgres:5432/${POSTGRES_DB:-flashgate}
+      REDIS_URL: redis://redis:6379/0
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+      JWT_SECRET: ${JWT_SECRET:-flashgate-dev-secret-change-in-production}
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:-flashgate-internal-dev-secret}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:8000}
+      INVENTORY_SERVICE_URL: http://inventory:8003
+      PAYMENT_SERVICE_URL: http://payment:8005
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-sk_test_placeholder}
+      STRIPE_PUBLISHABLE_KEY: ${STRIPE_PUBLISHABLE_KEY:-${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:-}}
+      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:-${STRIPE_PUBLISHABLE_KEY:-}}
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      migrator: { condition: service_completed_successfully }
+    networks: [flashgate-net]
+    restart: unless-stopped
+
+  # ── 8. Payment Service (Internal Only) ───────────────────────────────────
+  payment:
+    build:
+      context: ./backend
+      dockerfile: payment_service/Dockerfile
+    container_name: flashgate-payment
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-flashgate}:${POSTGRES_PASSWORD:-flashgate}@postgres:5432/${POSTGRES_DB:-flashgate}
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:-flashgate-internal-dev-secret}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:8000}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-sk_test_placeholder}
+    depends_on:
+      postgres: { condition: service_healthy }
+      migrator: { condition: service_completed_successfully }
+    networks: [flashgate-net]
+    restart: unless-stopped
+
+  # ── 9a. Notification Worker (consumer) ──────────────────────────────────
+  notification-worker:
+    build:
+      context: ./backend
+      dockerfile: notification_worker/Dockerfile
+    container_name: flashgate-notification-worker
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-flashgate}:${POSTGRES_PASSWORD:-flashgate}@postgres:5432/${POSTGRES_DB:-flashgate}
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+      RESEND_API_KEY: ${RESEND_API_KEY:-re_placeholder}
+      FROM_EMAIL: ${FROM_EMAIL:-FlashGate <tickets@flashgate.live>}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      migrator: { condition: service_completed_successfully }
+    networks: [flashgate-net]
+    restart: unless-stopped
+
+  # ── 9b. Reaper Worker (hold expiry) ──────────────────────────────────────
+  reaper-worker:
+    build:
+      context: ./backend
+      dockerfile: reaper_worker/Dockerfile
+    container_name: flashgate-reaper-worker
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-flashgate}:${POSTGRES_PASSWORD:-flashgate}@postgres:5432/${POSTGRES_DB:-flashgate}
+      REDIS_URL: redis://redis:6379/0
+      REAPER_INTERVAL: "${REAPER_INTERVAL:-30}"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      migrator: { condition: service_completed_successfully }
+    networks: [flashgate-net]
+    restart: unless-stopped
+
+  # ── Frontend (Next.js) ───────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+        NEXT_PUBLIC_WS_URL: ${NEXT_PUBLIC_WS_URL:-ws://localhost:8000}
+        NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:-${STRIPE_PUBLISHABLE_KEY:-}}
+    container_name: flashgate-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+      NEXT_PUBLIC_WS_URL: ${NEXT_PUBLIC_WS_URL:-ws://localhost:8000}
+      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:-${STRIPE_PUBLISHABLE_KEY:-}}
+    depends_on:
+      - catalog
+      - admission
+      - inventory
+      - order
+    networks: [flashgate-net]
+    restart: unless-stopped
+
+  # ── Nginx (API Gateway & Single-Origin Reverse Proxy) ────────────────────
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: flashgate-nginx
+    ports:
+      - "8000:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - frontend
+      - catalog
+      - admission
+      - inventory
+      - order
+    networks: [flashgate-net]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:
+  rabbitdata:
+
+networks:
+  flashgate-net:
+    driver: bridge

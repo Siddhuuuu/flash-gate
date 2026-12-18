@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <defs>
+    <linearGradient id="md-bg" x1="0" y1="0" x2="800" y2="1000" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#050506" />
+      <stop offset="50%" stop-color="#121215" />
+      <stop offset="100%" stop-color="#050506" />
+    </linearGradient>
+    <linearGradient id="md-slash" x1="160" y1="140" x2="640" y2="820" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5F5F4" stop-opacity="0.18" />
+      <stop offset="50%" stop-color="#D9FF00" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#050506" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="1000" fill="url(#md-bg)" />
+
+  <!-- Minimalist Swiss architectural monoliths -->
+  <rect x="44" y="44" width="712" height="912" stroke="white" stroke-opacity="0.1" stroke-width="1" />
+  <rect x="148" y="160" width="212" height="580" fill="#0B0B0E" stroke="white" stroke-opacity="0.14" stroke-width="1" />
+  <rect x="440" y="160" width="212" height="580" fill="#0B0B0E" stroke="white" stroke-opacity="0.14" stroke-width="1" />
+
+  <!-- Diagonal editorial light slice -->
+  <polygon points="148,540 652,220 652,310 148,630" fill="url(#md-slash)" />
+  <line x1="148" y1="540" x2="652" y2="220" stroke="#D9FF00" stroke-opacity="0.65" stroke-width="1.5" />
+
+  <!-- Precision coordinate markers -->
+  <rect x="382" y="160" width="36" height="36" stroke="#D9FF00" stroke-opacity="0.7" stroke-width="1.2" />
+  <circle cx="400" cy="178" r="4" fill="#D9FF00" />
+  <line x1="44" y1="800" x2="756" y2="800" stroke="white" stroke-opacity="0.1" stroke-width="1" />
+  <line x1="400" y1="44" x2="400" y2="956" stroke="white" stroke-opacity="0.06" stroke-width="1" />
+</svg>

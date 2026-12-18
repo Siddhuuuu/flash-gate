@@ -1,0 +1,19 @@
+{
+  "name": "FlashGate — Fair Ticket Drops",
+  "short_name": "FlashGate",
+  "description": "Precision flash-sale ticketing. No bots. No crashes. No oversells.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#09090B",
+  "theme_color": "#09090B",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

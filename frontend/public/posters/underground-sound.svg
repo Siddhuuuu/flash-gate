@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <defs>
+    <linearGradient id="us-bg" x1="0" y1="0" x2="800" y2="1000" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#050506" />
+      <stop offset="55%" stop-color="#0D0D10" />
+      <stop offset="100%" stop-color="#050506" />
+    </linearGradient>
+    <radialGradient id="us-disc" cx="50%" cy="44%" r="44%">
+      <stop offset="0%" stop-color="#F5F5F4" stop-opacity="0.12" />
+      <stop offset="70%" stop-color="#18181D" stop-opacity="0.3" />
+      <stop offset="100%" stop-color="#050506" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect width="800" height="1000" fill="url(#us-bg)" />
+  <rect width="800" height="1000" fill="url(#us-disc)" />
+
+  <rect x="44" y="44" width="712" height="912" stroke="white" stroke-opacity="0.1" stroke-width="1" />
+
+  <!-- Monochrome concentric vinyl / acoustic grooves -->
+  <circle cx="400" cy="430" r="280" stroke="white" stroke-opacity="0.08" stroke-width="1" />
+  <circle cx="400" cy="430" r="244" stroke="white" stroke-opacity="0.11" stroke-width="1" />
+  <circle cx="400" cy="430" r="208" stroke="white" stroke-opacity="0.15" stroke-width="1" />
+  <circle cx="400" cy="430" r="172" stroke="#D9FF00" stroke-opacity="0.55" stroke-width="1.5" />
+  <circle cx="400" cy="430" r="136" stroke="white" stroke-opacity="0.18" stroke-width="1" />
+  <circle cx="400" cy="430" r="100" stroke="white" stroke-opacity="0.22" stroke-width="1" />
+  <circle cx="400" cy="430" r="64" stroke="white" stroke-opacity="0.28" stroke-width="1.2" />
+  <circle cx="400" cy="430" r="14" fill="#F5F5F4" />
+  <circle cx="400" cy="430" r="5" fill="#050506" />
+
+  <!-- Precision architectural waveform bars -->
+  <g stroke="white" stroke-opacity="0.24" stroke-width="2">
+    <line x1="128" y1="736" x2="128" y2="764" />
+    <line x1="156" y1="720" x2="156" y2="780" />
+    <line x1="184" y1="704" x2="184" y2="796" />
+    <line x1="212" y1="728" x2="212" y2="772" />
+    <line x1="240" y1="696" x2="240" y2="804" />
+    <line x1="268" y1="712" x2="268" y2="788" />
+    <line x1="296" y1="680" x2="296" y2="820" stroke="#D9FF00" stroke-opacity="0.85" />
+    <line x1="324" y1="700" x2="324" y2="800" />
+    <line x1="352" y1="724" x2="352" y2="776" />
+    <line x1="380" y1="688" x2="380" y2="812" />
+    <line x1="408" y1="712" x2="408" y2="788" />
+    <line x1="436" y1="674" x2="436" y2="826" stroke="#D9FF00" stroke-opacity="0.85" />
+    <line x1="464" y1="706" x2="464" y2="794" />
+    <line x1="492" y1="730" x2="492" y2="770" />
+    <line x1="520" y1="696" x2="520" y2="804" />
+    <line x1="548" y1="718" x2="548" y2="782" />
+    <line x1="576" y1="704" x2="576" y2="796" />
+    <line x1="604" y1="726" x2="604" y2="774" />
+    <line x1="632" y1="714" x2="632" y2="786" />
+    <line x1="660" y1="736" x2="660" y2="764" />
+  </g>
+</svg>
