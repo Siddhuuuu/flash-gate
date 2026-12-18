@@ -20,11 +20,13 @@ services:
       - key: ADMIT_INTERVAL
         value: "3"
       - key: IDLE_ADMIT_INTERVAL
-        value: "30"
+        value: "300"
       - key: POSITION_PUSH_INTERVAL
         value: "4"
       - key: REAPER_INTERVAL
         value: "60"
+      - key: IDLE_REAPER_INTERVAL
+        value: "300"
       - key: REDIS_MAX_CONNECTIONS
         value: "25"
       - key: DB_POOL_SIZE

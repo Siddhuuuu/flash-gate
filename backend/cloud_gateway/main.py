@@ -26,6 +26,10 @@ from shared.mq import (
     setup_topology,
 )
 from shared.redis_client import close_redis
+from shared.database import AsyncSessionLocal
+from shared.models import Order
+from shared.utils import mark_hold_activity
+from sqlalchemy import select
 
 from admission_service.main import admitter_loop, app as admission_app
 from catalog_service.main import app as catalog_app
@@ -55,6 +59,13 @@ async def _init_cloud_integrations(gateway_app: FastAPI) -> None:
 
     try:
         await asyncio.wait_for(reconcile_redis_postgres(), timeout=15.0)
+        async with AsyncSessionLocal() as db:
+            pending_id = await asyncio.wait_for(
+                db.scalar(select(Order.id).where(Order.status == "PENDING").limit(1)),
+                timeout=10.0,
+            )
+            if pending_id is not None:
+                mark_hold_activity(720)
     except Exception as exc:
         print(f"Startup reconciliation warning: {exc}", flush=True)
 

@@ -53,7 +53,7 @@ from shared.redis_client import (
     prune_expired_active,
     remove_active_user,
 )
-from shared.utils import parse_uuid
+from shared.utils import parse_uuid, mark_hold_activity
 
 app = FastAPI(title="FlashGate Catalog Service", version="2.0.0")
 
@@ -650,6 +650,7 @@ async def _run_stampede_simulation(
     abandon_rate: float,
 ) -> None:
     """Asynchronous stampede wave exercising queue -> Lua hold -> optimistic lock."""
+    mark_hold_activity(180)
     event_uuid = uuid.UUID(event_id)
     sim_short = simulation_id.split("-")[0]
 

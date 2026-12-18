@@ -21,6 +21,14 @@ from shared.redis_client import (
     remove_active_user,
 )
 from shared.metrics import hold_expired_total
+from shared.utils import get_reaper_wake_event, has_hold_activity
+
+
+def get_idle_reaper_interval_seconds() -> int:
+    raw = os.getenv("IDLE_REAPER_INTERVAL")
+    if raw is not None and raw.strip():
+        return max(30, int(raw))
+    return 300
 
 def get_reaper_interval_seconds() -> int:
     raw = os.getenv("REAPER_INTERVAL")
@@ -143,19 +151,38 @@ async def run_reaper_cycle(cycle: int = 1) -> int:
 
 async def reaper_loop():
     interval = get_reaper_interval_seconds()
-    print(f"Reaper worker starting — interval: {interval}s")
+    idle_interval = get_idle_reaper_interval_seconds()
+    unified = os.getenv("UNIFIED_CLOUD_MODE", "").strip().lower() == "true"
+    print(f"Reaper worker starting — interval: {interval}s (idle: {idle_interval}s)")
     cycle = 0
+    needs_final_sweep = False
+
     while True:
         try:
-            await asyncio.sleep(interval)
-            cycle += 1
-            reaped = await run_reaper_cycle(cycle)
-            if reaped > 0:
-                print(f"Reaper: expired {reaped} holds, inventory returned to pool")
+            if not unified or has_hold_activity() or needs_final_sweep:
+                await asyncio.sleep(interval)
+                active_before = has_hold_activity()
+                cycle += 1
+                reaped = await run_reaper_cycle(cycle)
+                if reaped > 0:
+                    print(f"Reaper: expired {reaped} holds, inventory returned to pool")
+                needs_final_sweep = (active_before and not has_hold_activity()) or reaped > 0
+                continue
+
+            await _write_heartbeat()
+            wake_event = get_reaper_wake_event()
+            wake_event.clear()
+            if has_hold_activity():
+                continue
+            try:
+                await asyncio.wait_for(wake_event.wait(), timeout=idle_interval)
+            except asyncio.TimeoutError:
+                pass
         except asyncio.CancelledError:
             raise
         except Exception as e:
             print(f"Reaper loop error: {e}")
+            await asyncio.sleep(min(interval, 15))
 
 
 async def main():

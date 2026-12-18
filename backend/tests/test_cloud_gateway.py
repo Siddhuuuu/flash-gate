@@ -185,3 +185,41 @@ async def test_pay_order_in_unified_cloud_mode_uses_in_process_charge(fake_redis
             mock_execute_charge.assert_awaited_once()
     finally:
         app.dependency_overrides.clear()
+
+
+@pytest.mark.asyncio
+async def test_unified_reaper_idle_skips_postgres_until_hold_activity(fake_redis, monkeypatch):
+    import reaper_worker.worker as reaper_mod
+    from shared.utils import clear_hold_activity, mark_hold_activity
+
+    monkeypatch.setenv("UNIFIED_CLOUD_MODE", "true")
+    monkeypatch.setenv("REAPER_INTERVAL", "5")
+    monkeypatch.setenv("IDLE_REAPER_INTERVAL", "30")
+
+    clear_hold_activity()
+    db_cycles = AsyncMock(return_value=0)
+    monkeypatch.setattr(reaper_mod, "run_reaper_cycle", db_cycles)
+
+    # Speed up asyncio.sleep inside reaper_loop during the active pass
+    real_sleep = asyncio.sleep
+
+    async def fast_sleep(_delay: float):
+        await real_sleep(0.01)
+
+    monkeypatch.setattr(reaper_mod.asyncio, "sleep", fast_sleep)
+
+    task = asyncio.create_task(reaper_mod.reaper_loop())
+    try:
+        # While idle, Postgres cycle must NOT run, while Redis heartbeat is written
+        await real_sleep(0.05)
+        assert db_cycles.await_count == 0
+        assert await fake_redis.get("reaper:heartbeat") is not None
+
+        # Recording hold activity immediately wakes reaper and triggers DB reap cycle
+        mark_hold_activity(120)
+        await real_sleep(0.05)
+        assert db_cycles.await_count >= 1
+    finally:
+        clear_hold_activity()
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)

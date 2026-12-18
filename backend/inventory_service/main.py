@@ -41,7 +41,7 @@ from shared.metrics import (
     hold_rejected_total,
     oversell_count,
 )
-from shared.utils import parse_uuid
+from shared.utils import parse_uuid, mark_hold_activity
 
 app = FastAPI(title="FlashGate Inventory Service", version="2.0.0")
 app.add_middleware(
@@ -233,6 +233,8 @@ async def create_hold(
 
     if new_count == 0:
         await _invalidate_event_cache(event.slug)
+
+    mark_hold_activity(HOLD_TTL_SECONDS + 120)
 
     return HoldResponse(
         order_id=str(order.id),
